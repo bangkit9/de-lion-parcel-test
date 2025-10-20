@@ -1,0 +1,30 @@
+version: '3.8'
+
+volumes:
+  app_data:
+  postgres_data:
+
+services:
+  db:
+    image: postgres:13
+    container_name: source_db
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=lionparcel
+    volumes:
+      - ./init_db:/docker-entrypoint-initdb.d
+      - postgres_data:/var/lib/postgresql/data 
+    ports:
+      - "5432:5432"
+
+  app:
+    build: .
+    container_name: etl_app
+    depends_on:
+      - db
+    env_file:
+      - .env
+    volumes:
+      - ./data_json:/app/data_json:ro
+      - app_data:/app
